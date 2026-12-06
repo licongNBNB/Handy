@@ -48,12 +48,15 @@ tauri_panel! {
 // width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center, so
 // the window must fit the widest state plus a little slack. The longest notice
 // titles need nearly all of it.
-const OVERLAY_WIDTH: f64 = 266.0;
-const OVERLAY_HEIGHT: f64 = 50.0;
+// Rainbow skin: the CSS stage pads the card by RB_GLOW on every side so its
+// glow is not clipped; grow the window by the same amount.
+const RB_GLOW: f64 = 16.0;
+const OVERLAY_WIDTH: f64 = 266.0 + 2.0 * RB_GLOW;
+const OVERLAY_HEIGHT: f64 = 50.0 + 2.0 * RB_GLOW;
 
 // Actual is 394x118, just a little extra
-const OVERLAY_STREAM_WIDTH: f64 = 400.0;
-const OVERLAY_STREAM_HEIGHT: f64 = 120.0;
+const OVERLAY_STREAM_WIDTH: f64 = 400.0 + 2.0 * RB_GLOW;
+const OVERLAY_STREAM_HEIGHT: f64 = 120.0 + 2.0 * RB_GLOW;
 
 const NOTICE_STATE: &str = "notice";
 const LIVE_NOTICE_STATE: &str = "live_notice";

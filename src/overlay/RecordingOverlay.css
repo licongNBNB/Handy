@@ -457,3 +457,179 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ============================================================
+   Rainbow "流光柔光" skin (licongNBNB fork).
+   - Rotating rainbow ring: conic gradient painted in the border box,
+     surface painted in the padding box, angle animated via @property.
+   - Soft rainbow glow: layered colored box-shadows whose colors rotate.
+   - Slowly drifting faint rainbow tint inside the card.
+   - Hue-cycling recording dot, rainbow waveform bars.
+   The stage gets RB_GLOW padding so the glow is not clipped; overlay.rs
+   grows the window by 2 * RB_GLOW to match.
+   ============================================================ */
+@property --rb-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  --rb-glow: 16px;
+  --rb-1: #ff5466;
+  --rb-2: #ff9e33;
+  --rb-3: #ffe040;
+  --rb-4: #4de680;
+  --rb-5: #40b8ff;
+  --rb-6: #9e73ff;
+  --rb-ring: conic-gradient(
+    from var(--rb-angle),
+    var(--rb-1),
+    var(--rb-2),
+    var(--rb-3),
+    var(--rb-4),
+    var(--rb-5),
+    var(--rb-6),
+    var(--rb-1)
+  );
+  --rb-tint: linear-gradient(
+    90deg,
+    rgba(255, 84, 102, 0.16),
+    rgba(255, 158, 51, 0.16),
+    rgba(255, 224, 64, 0.16),
+    rgba(77, 230, 128, 0.16),
+    rgba(64, 184, 255, 0.16),
+    rgba(158, 115, 255, 0.16),
+    rgba(255, 84, 102, 0.16)
+  );
+}
+
+.ov-stage {
+  padding: var(--rb-glow);
+  box-sizing: border-box;
+}
+
+.scard {
+  max-width: calc(100vw - 2 * var(--rb-glow) - 4px);
+  border: 1.5px solid transparent;
+  background:
+    var(--rb-tint) 0 0 / 200% 100% padding-box,
+    linear-gradient(var(--s-surface), var(--s-surface)) padding-box,
+    var(--rb-ring) border-box;
+  animation:
+    scard-pop 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    rb-spin 4s linear infinite,
+    rb-drift 6s linear infinite,
+    rb-glow 4s linear infinite;
+}
+.scard.compact {
+  animation:
+    rb-spin 4s linear infinite,
+    rb-drift 6s linear infinite,
+    rb-glow 4s linear infinite;
+}
+.stext-cap {
+  max-height: min(
+    var(--ov-cap-max-h),
+    calc(100vh - var(--ov-base-h) - 20px - 2 * var(--rb-glow))
+  );
+}
+
+@keyframes rb-spin {
+  to {
+    --rb-angle: -360deg;
+  }
+}
+@keyframes rb-drift {
+  from {
+    background-position: 0 0, 0 0, 0 0;
+  }
+  to {
+    background-position: -200% 0, 0 0, 0 0;
+  }
+}
+@keyframes rb-glow {
+  0%,
+  100% {
+    box-shadow:
+      -9px 0 18px -4px rgba(255, 84, 102, 0.7),
+      0 -7px 16px -4px rgba(255, 224, 64, 0.6),
+      9px 0 18px -4px rgba(64, 184, 255, 0.7),
+      0 7px 16px -4px rgba(77, 230, 128, 0.6);
+  }
+  25% {
+    box-shadow:
+      -9px 0 18px -4px rgba(158, 115, 255, 0.7),
+      0 -7px 16px -4px rgba(255, 84, 102, 0.6),
+      9px 0 18px -4px rgba(255, 224, 64, 0.7),
+      0 7px 16px -4px rgba(64, 184, 255, 0.6);
+  }
+  50% {
+    box-shadow:
+      -9px 0 18px -4px rgba(64, 184, 255, 0.7),
+      0 -7px 16px -4px rgba(158, 115, 255, 0.6),
+      9px 0 18px -4px rgba(255, 84, 102, 0.7),
+      0 7px 16px -4px rgba(255, 224, 64, 0.6);
+  }
+  75% {
+    box-shadow:
+      -9px 0 18px -4px rgba(77, 230, 128, 0.7),
+      0 -7px 16px -4px rgba(64, 184, 255, 0.6),
+      9px 0 18px -4px rgba(158, 115, 255, 0.7),
+      0 7px 16px -4px rgba(255, 84, 102, 0.6);
+  }
+}
+
+/* Hue-cycling recording dot with a matching halo. */
+.sdot.ready {
+  width: 9px;
+  height: 9px;
+  animation:
+    rb-dot 3s linear infinite,
+    rb-dot-pulse 1.4s ease-out infinite;
+}
+@keyframes rb-dot {
+  0%,
+  100% {
+    background-color: var(--rb-1);
+  }
+  17% {
+    background-color: var(--rb-2);
+  }
+  33% {
+    background-color: var(--rb-3);
+  }
+  50% {
+    background-color: var(--rb-4);
+  }
+  67% {
+    background-color: var(--rb-5);
+  }
+  83% {
+    background-color: var(--rb-6);
+  }
+}
+@keyframes rb-dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0);
+  }
+}
+
+/* Rainbow waveform bars with a soft glow of their own color. */
+.swave.ready i:nth-child(6n + 1) { background: var(--rb-1); box-shadow: 0 0 4px var(--rb-1); }
+.swave.ready i:nth-child(6n + 2) { background: var(--rb-2); box-shadow: 0 0 4px var(--rb-2); }
+.swave.ready i:nth-child(6n + 3) { background: var(--rb-3); box-shadow: 0 0 4px var(--rb-3); }
+.swave.ready i:nth-child(6n + 4) { background: var(--rb-4); box-shadow: 0 0 4px var(--rb-4); }
+.swave.ready i:nth-child(6n + 5) { background: var(--rb-5); box-shadow: 0 0 4px var(--rb-5); }
+.swave.ready i:nth-child(6n + 6) { background: var(--rb-6); box-shadow: 0 0 4px var(--rb-6); }
+
+.scaret,
+.sspinner {
+  border-top-color: var(--rb-5);
+}
+.scaret {
+  background: var(--rb-5);
+}

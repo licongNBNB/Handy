@@ -1,0 +1,23 @@
+name: "Rainbow Build (macOS arm64)"
+
+# Builds the rainbow-overlay fork of Handy for Apple Silicon, unsigned,
+# and uploads the .app as a workflow artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rainbow]
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: "macos-26"
+      target: "aarch64-apple-darwin"
+      build-args: "--target aarch64-apple-darwin --bundles app"
+      sign-binaries: false
+      asset-prefix: "handy-rainbow"
+      upload-artifacts: true
+      ref: ${{ github.ref }}
+    secrets: inherit
